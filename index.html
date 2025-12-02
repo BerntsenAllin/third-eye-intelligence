@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <title>Third Eye Trading Intelligence™ – Konfidensiell tilgang</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #050712;
+      --bg-alt: #0b0f1f;
+      --accent: #27e39f;
+      --accent-soft: rgba(39, 227, 159, 0.1);
+      --gold: #d0a94f;
+      --text: #e7ecf7;
+      --muted: #a1adc6;
+      --error: #ff5c7a;
+      --border: #252a3f;
+      --card: #0f1424;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #181c36 0, #050712 55%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 24px 12px;
+    }
+    .shell {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      background: linear-gradient(145deg, rgba(12, 18, 40, 0.98), #050712);
+      border-radius: 24px;
+      border: 1px solid rgba(144, 205, 244, 0.2);
+      box-shadow: 0 0 80px rgba(0, 0, 0, 0.7);
+      overflow: hidden;
+      position: relative;
+    }
+    .shell::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 10% 0%, rgba(39, 227, 159, 0.08) 0, transparent 55%),
+        radial-gradient(circle at 90% 10%, rgba(208, 169, 79, 0.12) 0, transparent 55%);
+      opacity: 0.9;
+      pointer-events: none;
+    }
+    .shell-inner {
+      position: relative;
+      z-index: 1;
+      padding: 24px 20px 28px;
+    }
+    header {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .logo-circle {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 1px solid rgba(208, 169, 79, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 30% 0%, #213655 0, #050712 70%);
+      box-shadow: 0 0 16px rgba(39, 227, 159, 0.35), 0 0 30px rgba(39, 227, 159, 0.15);
+      position: relative;
+      overflow: hidden;
+      animation: logoFloat 4s ease-in-out infinite, logoPulse 2s ease-in-out infinite;
+      transform-style: preserve-3d;
+    }
+    @keyframes logoFloat {
+      0%, 100% { transform: translateY(0px) rotateY(0deg); }
+      50% { transform: translateY(-8px) rotateY(15deg); }
+    }
+    @keyframes logoPulse {
+      0%, 100% { box-shadow: 0 0 16px rgba(39, 227, 159, 0.35), 0 0 30px rgba(39, 227, 159, 0.15); }
+      50% { box-shadow: 0 0 25px rgba(39, 227, 159, 0.6), 0 0 50px rgba(39, 227, 159, 0.3); }
+    }
+    .logo-circle::before {
+      content: "";
+      position: absolute;
+      inset: 18%;
+      border-radius: 50%;
+      border: 2px solid rgba(39, 227, 159, 0.55);
+      animation: ringRotate 8s linear infinite;
+    }
+    @keyframes ringRotate {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .logo-eye {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .logo-eye::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px rgba(39, 227, 159, 0.9);
+    }
+    .logo-eye::after {
+      content: "";
+      position: absolute;
+      width: 2px;
+      height: 14px;
+      background: #39ffb7;
+      box-shadow: 0 0 8px rgba(57, 255, 183, 0.9);
+      transform: rotate(10deg);
+      animation: eyeGlint 3s ease-in-out infinite;
+    }
+    @keyframes eyeGlint {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+    .header-text h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+    .header-text p {
+      margin: 4px 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(15, 25, 55, 0.95);
+      border: 1px solid rgba(86, 130, 255, 0.4);
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #38e08a;
+      box-shadow: 0 0 8px rgba(56, 224, 138, 0.9);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2.2fr);
+      gap: 16px;
+    }
+    @media (max-width: 800px) {
+      .grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    .card {
+      background: radial-gradient(circle at top, #171d39 0, #050712 70%);
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      padding: 16px 16px 18px;
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(208, 169, 79, 0.08), transparent);
+      opacity: 0.6;
+      pointer-events: none;
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 0.98rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .card p {
+      margin: 0 0 8px;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+    .small {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(3, 6, 23, 0.9);
+      color: var(--text);
+      font-size: 0.86rem;
+      outline: none;
+      transition: border 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+    input:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(39, 227, 159, 0.4);
+      background: rgba(7, 11, 30, 0.95);
+    }
+    .field {
+      margin-bottom: 10px;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+    }
+    .row .field {
+      flex: 1;
+      margin-bottom: 0;
+    }
+    .checkbox-line {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 8px;
+      margin-bottom: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .checkbox-line input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      margin-top: 2px;
+    }
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      background: linear-gradient(135deg, #27e39f, #37b6ff);
+      color: #050712;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 0 18px rgba(39, 227, 159, 0.4);
+      margin-top: 6px;
+    }
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .btn-sub {
+      background: transparent;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 10px;
+      border: 1px dashed rgba(148, 163, 184, 0.5);
+      font-size: 0.75rem;
+      margin-left: 8px;
+    }
+    .error {
+      font-size: 0.78rem;
+      color: var(--error);
+      margin-top: 4px;
+    }
+    .success {
+      font-size: 0.8rem;
+      color: var(--accent);
+      margin-top: 4px;
+    }
+    .pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .pill {
+      font-size: 0.72rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.9);
+    }
+    .code-block {
+      margin-top: 10px;
+      background: radial-gradient(circle at top left, #111827 0, #020617 70%);
+      border-radius: 14px;
+      border: 1px solid rgba(75, 85, 99, 0.7);
+      padding: 12px 12px 10px;
+      font-family: "JetBrains Mono", "SF Mono", Menlo, monospace;
+      font-size: 0.8rem;
+      color: #e5e7eb;
+      position: relative;
+    }
+    .code-block-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .dot-row {
+      display: flex;
+      gap: 4px;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #f97373;
+    }
+    .dot:nth-child(2) { background: #fbbf24; }
+    .dot:nth-child(3) { background: #4ade80; }
+    textarea.code {
+      resize: vertical;
+      min-height: 140px;
+      max-height: 320px;
+      font-family: inherit;
+      font-size: inherit;
+      border-radius: 8px;
+    }
+    footer {
+      margin-top: 16px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(30, 64, 175, 0.6);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="shell-inner">
+      <header>
+        <div class="logo-circle">
+          <div class="logo-eye"></div>
+        </div>
+        <div class="header-text">
+          <div class="badge">
+            <span class="badge-dot"></span>
+            <span>Konfidensielt AI–drevet tradingverktøy</span>
+          </div>
+          <h1>Third Eye Trading Intelligence™</h1>
+          <p>Tilgang til proprietær algoritme – kun etter digital bekreftelse.</p>
+        </div>
+      </header>
+
+      <!-- Eksklusivitets-melding -->
+      <section class="card" style="margin-bottom:14px;background:linear-gradient(135deg,rgba(208,169,79,0.15),rgba(39,227,159,0.08));border:1px solid rgba(208,169,79,0.4);">
+        <h2 style="color:var(--gold);">⚡ Eksklusiv tilgang – kun for utvalgte</h2>
+        <p>
+          <strong>Third Eye Trading Intelligence™</strong> er ikke for alle. Dette er en interesseregistrering
+          som vil bli vurdert individuelt. Tilgang gis kun til seriøse aktører etter samtale med vårt AI-system og team.
+        </p>
+        <p class="small">
+          Vi vurderer: firma-størrelse, erfaring, seriøsitet og langsiktig potensial.
+          <strong>Dette er ikke juridisk bindende ved registrering</strong> – det er første steg i en seleksjonsprosess.
+        </p>
+      </section>
+
+      <!-- Teknisk grunnlag og seriøsitet -->
+      <section class="card" style="margin-bottom:14px;">
+        <h2>📊 Teknisk grunnlag – bygget på årtiers erfaring</h2>
+        <p>
+          <strong>Third Eye Trading Intelligence™</strong> er ikke tilfeldig satt sammen. 
+          Algoritmen er utviklet gjennom studier av de beste trading-bøkene, 
+          vellykkede traderes metodikk, og tusenvis av timer med backtesting.
+        </p>
+        <div class="pill-list">
+          <div class="pill">📉 Stop Loss & Risk/Reward optimalisering</div>
+          <div class="pill">📐 Fibonacci retracements & extensions</div>
+          <div class="pill">🧠 Markedspsykologi & sentiment-analyse</div>
+          <div class="pill">📊 Multi-timeframe strukturanalyse</div>
+          <div class="pill">⚡ Supply & Demand zones</div>
+          <div class="pill">🎯 Presisjonsinnganger basert på pris-aksjon</div>
+        </div>
+        <p class="small" style="margin-top:10px;">
+          <strong>Inspirasjonskilder inkluderer:</strong><br>
+          • Mark Douglas – <em>Trading in the Zone</em> (Markedspsykologi)<br>
+          • Al Brooks – <em>Price Action Trading</em> (Pris-aksjon & struktur)<br>
+          • Alexander Elder – <em>Trading for a Living</em> (Risk management)<br>
+          • Vellykkede prop traders og institusjonelle strategier<br>
+          • Pine Script-implementasjon for TradingView-integrasjon
+        </p>
+        <p class="small" style="margin-top:8px;color:var(--accent);">
+          <strong>Resultat:</strong> Et komplett verktøy som kombinerer teknisk analyse, 
+          risikostyring og psykologisk forståelse – alt i én algoritme.
+        </p>
+      </section>
+
+      <div class="grid">
+        <!-- Venstre: Filosofi og info -->
+        <section class="card">
+          <h2>Mer enn en algoritme – en lærereis</h2>
+          <p>
+            <strong>Third Eye Trading Intelligence™</strong> handler ikke bare om signaler.
+            Det handler om å forstå markedets psykologi – oppturene og nedturene <em>før</em> de skjer,
+            akkurat som menneskelige følelser.
+          </p>
+          <p class="small">
+            <strong>Hva du får:</strong><br>
+            🧠 <strong>Dyptgående forståelse</strong> – Ikke bare "kjøp/selg", men <em>hvorfor</em> markedet beveger seg<br>
+            📚 <strong>Ukentlige introkurs</strong> – Små, detaljerte leksjoner som bygger din kunnskap<br>
+            💬 <strong>Direkte kommunikasjon</strong> – Ærlig, skadeskutt erfaring fra virkeligheten<br>
+            ⚖️ <strong>Begge sider</strong> – Forstå både bull og bear, opp og ned<br>
+            🛠️ <strong>Verktøy + opplæring</strong> – Du får ikke bare teknologien, du lærer å bruke den
+          </p>
+
+          <div class="pill-list">
+            <div class="pill">Pine Script–basert logikk</div>
+            <div class="pill">Markedspsykologi &amp; struktur</div>
+            <div class="pill">Multi-timeframe trendmotor</div>
+            <div class="pill">Kun for autoriserte testere/partnere</div>
+          </div>
+
+          <p style="margin-top:10px;font-size:0.85rem;color:var(--muted);">
+            Ved å fylle ut og signere nedenfor bekrefter mottaker at:
+          </p>
+          <ul class="small">
+            <li>Tilgangen brukes kun til evaluering / testing.</li>
+            <li>Algoritmen eller kode ikke deles videre med andre.</li>
+            <li>Ingen deler av logikken kopieres til konkurrerende prosjekter.</li>
+          </ul>
+        </section>
+
+        <!-- Høyre: Interesseregistrering -->
+        <section class="card">
+          <h2>Interesseregistrering &amp; digital signatur</h2>
+          <form id="ndaForm" novalidate>
+            <div class="field">
+              <label for="name">Fullt navn</label>
+              <input type="text" id="name" name="name" autocomplete="name" required />
+            </div>
+
+            <div class="row" style="margin-bottom:10px;">
+              <div class="field">
+                <label for="company">Selskap / organisasjon</label>
+                <input type="text" id="company" name="company" autocomplete="organization" />
+              </div>
+              <div class="field">
+                <label for="orgnr">Org.nr (valgfritt)</label>
+                <input type="text" id="orgnr" name="orgnr" inputmode="numeric" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="email">E-post (for logg / kvittering)</label>
+              <input type="email" id="email" name="email" autocomplete="email" placeholder="din@epost.no" />
+            </div>
+
+            <div class="checkbox-line">
+              <input type="checkbox" id="agree" />
+              <label for="agree">
+                Jeg bekrefter at jeg forstår at dette gjelder konfidensiell teknologi.
+                Denne registreringen er et uttrykk for interesse og vil bli vurdert.
+                Jeg forstår at tilgang kun gis til utvalgte etter samtale og evaluering.
+              </label>
+            </div>
+
+            <div id="error" class="error" style="display:none;"></div>
+            <div id="success" class="success" style="display:none;"></div>
+
+            <button type="submit" id="submitBtn">
+              <span>Registrer interesse &amp; send inn</span>
+              <span>▸</span>
+            </button>
+            <button type="button" class="btn-sub" onclick="toggleLog()">
+              Vis lokale signeringslogger
+            </button>
+          </form>
+        </section>
+      </div>
+
+      <!-- Etter signering: Pine-kode og logg -->
+      <section id="codeSection" class="card" style="margin-top:14px; display:none;">
+        <h2>Tilgang gitt – Pine Script område</h2>
+        <p class="small">
+          Under ser du et felt for å lime inn / vise din konfidensielle Pine Script–kode.
+          Denne koden lagres ikke noe sted automatisk av denne siden – det er kun synlig
+          i nettleseren hos mottakeren. Du kan senere erstatte placeholder–koden.
+        </p>
+
+        <div class="code-block">
+          <div class="code-block-header">
+            <div class="dot-row">
+              <div class="dot"></div>
+              <div class="dot"></div>
+              <div class="dot"></div>
+            </div>
+            <div>third_eye_trading_intelligence.pine</div>
+          </div>
+          <textarea id="pineCode" class="code" spellcheck="false">
+// TODO: Lim inn din ekte Pine Script-kode her.
+// Denne placeholderen er kun et eksempel.
+
+indicator("Third Eye Trading Intelligence™", overlay = true, max_bars_back = 500)
+
+// Eksempel på struktur – IKKE ekte logikk:
+var string disclaimer = "Denne koden er konfidensiell. Del den ikke videre uten tillatelse."
+
+// Din interne logikk kan limes inn under:
+plot(close, color = color.new(color.green, 0), title = "Price (placeholder)")
+
+// ...
+          </textarea>
+        </div>
+      </section>
+
+      <section id="logSection" class="card" style="margin-top:10px; display:none;">
+        <h2>Lokale signeringslogger (kun i denne nettleseren)</h2>
+        <p class="small">
+          Her kan du se hvem som har signert via denne siden på denne enheten / nettleseren.
+          Loggen er kun lagret i <code>localStorage</code> lokalt, og sendes ikke noe sted.
+        </p>
+        <pre id="logOutput" class="code-block" style="white-space:pre-wrap;max-height:200px;overflow:auto;"></pre>
+      </section>
+
+      <footer>
+        <span>Third Eye Trading Intelligence™ – Konfidensiell teknologi</span>
+        <span>Lokal web–interface for signering &amp; tilgang</span>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("ndaForm");
+    const errorEl = document.getElementById("error");
+    const successEl = document.getElementById("success");
+    const codeSection = document.getElementById("codeSection");
+    const logSection = document.getElementById("logSection");
+    const logOutput = document.getElementById("logOutput");
+    const submitBtn = document.getElementById("submitBtn");
+
+    function showError(msg) {
+      errorEl.style.display = "block";
+      errorEl.textContent = msg;
+      successEl.style.display = "none";
+    }
+
+    function showSuccess(msg) {
+      successEl.style.display = "block";
+      successEl.textContent = msg;
+      errorEl.style.display = "none";
+    }
+
+    function saveLocalLog(entry) {
+      const key = "third_eye_nda_signatures";
+      let data = [];
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw) data = JSON.parse(raw);
+      } catch (e) {
+        console.warn("Kunne ikke lese eksisterende logg:", e);
+      }
+      data.push(entry);
+      localStorage.setItem(key, JSON.stringify(data));
+    }
+
+    function loadLocalLog() {
+      const key = "third_eye_nda_signatures";
+      let data = [];
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw) data = JSON.parse(raw);
+      } catch (e) {
+        console.warn("Kunne ikke lese eksisterende logg:", e);
+      }
+      if (!data.length) {
+        logOutput.textContent = "Ingen lokale signeringer funnet ennå.";
+        return;
+      }
+      logOutput.textContent = data
+        .map(
+          (d, i) =>
+            `#${i + 1} — ${d.timestamp}\nNavn: ${d.name}\nFirma: ${
+              d.company || "-"
+            }\nOrg.nr: ${d.orgnr || "-"}\nE-post: ${
+              d.email || "-"
+            }\n-----------`
+        )
+        .join("\n");
+    }
+
+    function toggleLog() {
+      if (logSection.style.display === "none") {
+        loadLocalLog();
+        logSection.style.display = "block";
+      } else {
+        logSection.style.display = "none";
+      }
+    }
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const name = document.getElementById("name").value.trim();
+      const company = document.getElementById("company").value.trim();
+      const orgnr = document.getElementById("orgnr").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const agree = document.getElementById("agree").checked;
+
+      if (!name) {
+        showError("Vennligst fyll inn fullt navn.");
+        return;
+      }
+      if (email && !email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) {
+        showError("Vennligst oppgi en gyldig e-postadresse.");
+        return;
+      }
+      if (!agree) {
+        showError("Du må bekrefte at du forstår konfidensialiteten før du får tilgang.");
+        return;
+      }
+
+      // Lag enkel lokal logg
+      const ts = new Date().toLocaleString("no-NO");
+      saveLocalLog({ name, company, orgnr, email, timestamp: ts });
+
+      showSuccess("✓ Interesse registrert! Du vil bli kontaktet for videre vurdering og evaluering.");
+      codeSection.style.display = "block";
+      submitBtn.disabled = true;
+    });
+  </script>
+</body>
+</html>
